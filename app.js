@@ -2,6 +2,65 @@
    LEADFLOW — INTERACTIONS & ANIMATIONS
    ========================================= */
 
+// ===== GLOBAL BLUE ORBS CANVAS =====
+(function () {
+  const canvas = document.getElementById('bg-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  // Orb definitions — blue/cyan premium palette
+  // x/y are normalized [0,1] initial positions
+  // rx/ry control horizontal/vertical Lissajous amplitude
+  // speed controls cycle time, phase offsets for variety
+  const ORBS = [
+    { x: 0.82, y: 0.08,  rx: 0.10, ry: 0.08,  r: 0.40, sx: 0.00028, sy: 0.00019, phx: 0.0,  phy: 0.9,  color: [20,  100, 255], alpha: 0.22 },
+    { x: 0.10, y: 0.72,  rx: 0.09, ry: 0.10,  r: 0.32, sx: 0.00020, sy: 0.00031, phx: 1.6,  phy: 2.4,  color: [0,   185, 255], alpha: 0.18 },
+    { x: 0.50, y: 0.45,  rx: 0.14, ry: 0.12,  r: 0.22, sx: 0.00035, sy: 0.00025, phx: 3.1,  phy: 0.5,  color: [56,  130, 255], alpha: 0.14 },
+    { x: 0.92, y: 0.85,  rx: 0.08, ry: 0.09,  r: 0.28, sx: 0.00022, sy: 0.00038, phx: 0.7,  phy: 1.9,  color: [0,   210, 255], alpha: 0.16 },
+    { x: 0.18, y: 0.18,  rx: 0.11, ry: 0.07,  r: 0.20, sx: 0.00040, sy: 0.00028, phx: 2.3,  phy: 3.5,  color: [40,  80,  255], alpha: 0.13 },
+    { x: 0.60, y: 0.88,  rx: 0.12, ry: 0.06,  r: 0.26, sx: 0.00018, sy: 0.00042, phx: 4.1,  phy: 1.1,  color: [10,  160, 255], alpha: 0.15 },
+    { x: 0.30, y: 0.55,  rx: 0.07, ry: 0.13,  r: 0.16, sx: 0.00045, sy: 0.00022, phx: 5.0,  phy: 2.8,  color: [80,  160, 255], alpha: 0.11 },
+  ];
+
+  let W = 0, H = 0;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  window.addEventListener('resize', resize, { passive: true });
+  resize();
+
+  function drawOrb(orb, t) {
+    // Lissajous-style drifting movement
+    const cx = (orb.x + Math.sin(t * orb.sx + orb.phx) * orb.rx) * W;
+    const cy = (orb.y + Math.cos(t * orb.sy + orb.phy) * orb.ry) * H;
+    // Radius pulses slightly over time for breathing effect
+    const radius = orb.r * Math.min(W, H) * (1 + 0.06 * Math.sin(t * 0.00015 + orb.phx));
+
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+    const [R, G, B] = orb.color;
+    grad.addColorStop(0,   `rgba(${R},${G},${B},${orb.alpha})`);
+    grad.addColorStop(0.35,`rgba(${R},${G},${B},${orb.alpha * 0.55})`);
+    grad.addColorStop(0.7, `rgba(${R},${G},${B},${orb.alpha * 0.15})`);
+    grad.addColorStop(1,   `rgba(${R},${G},${B},0)`);
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+
+  function animate(t) {
+    ctx.clearRect(0, 0, W, H);
+    ORBS.forEach(orb => drawOrb(orb, t));
+    requestAnimationFrame(animate);
+  }
+
+  requestAnimationFrame(animate);
+})();
+
 // ===== NAVBAR SCROLL EFFECT =====
 const navbar = document.getElementById('navbar');
 window.addEventListener('scroll', () => {
